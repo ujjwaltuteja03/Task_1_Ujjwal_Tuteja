@@ -2,10 +2,10 @@
 
 Live: <add after deploy>
 
-## The 3 questions
-1.
-2.
-3.
+## The 3 questions a person wants most answered at 10 am:
+1. What's running late or due today and how late? (counts)
+2. What's stuck?
+3. Who is responsible for the stuck job?
 
 ## What I removed
 -
@@ -19,8 +19,6 @@ Live: <add after deploy>
 ## Data fields I added (if any)
 -
 
-## How I ran it
-`python3 -m http.server 8000`, then open http://localhost:8000
 
 ## How I used AI
 -
