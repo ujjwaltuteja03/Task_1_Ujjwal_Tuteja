@@ -29,10 +29,26 @@ const STRIP = [
   { id: "client", label: "With client", test: (i) => i.status === "client_review" },
 ];
 
-const state = { items: [], today: "", filter: null, people: {} };
+const state = { items: [], today: "", filter: null, people: {}, client: "", owner: "", q: "" };
+
+function baseItems() {
+  const { items, client, owner, q } = state;
+  const needle = q.trim().toLowerCase();
+  return items.filter((i) =>
+    (!client || i.client === client) &&
+    (!owner || i.owners.includes(owner)) &&
+    (!needle || `${i.title} ${i.id} ${i.brand} ${i.type}`.toLowerCase().includes(needle))
+  );
+}
+
+function render() {
+  renderStrip();
+  renderGroups();
+}
 
 function renderStrip() {
-  const { items, today, filter } = state;
+  const { today, filter } = state;
+  const items = baseItems();
   document.getElementById("strip").innerHTML = STRIP.map((s) => {
     const n = items.filter((i) => s.test(i, today)).length;
     return `<button class="tile ${filter === s.id ? "is-active" : ""}" data-filter="${s.id}">
@@ -41,10 +57,11 @@ function renderStrip() {
 }
 
 function renderGroups() {
-  const { items, today, filter } = state;
+  const { today, filter } = state;
   const active = STRIP.find((s) => s.id === filter);
-  const shown = active ? items.filter((i) => active.test(i, today)) : items;
-  document.getElementById("groups").innerHTML = BUCKETS.map((b) => {
+  const base = baseItems();
+  const shown = active ? base.filter((i) => active.test(i, today)) : base;
+  const html = BUCKETS.map((b) => {
     const rows = shown
       .filter((i) => classify(i, today) === b.key)
       .sort((a, c) => a.due.localeCompare(c.due));
@@ -54,6 +71,8 @@ function renderGroups() {
       <div class="list">${rows.map((r) => renderRow(r, today)).join("")}</div>
     </section>`;
   }).join("");
+  document.getElementById("groups").innerHTML =
+    html || `<p class="empty">No work matches these filters.</p>`;
 }
 
 function classify(item, today) {
@@ -122,16 +141,30 @@ async function main() {
     .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)
     .join("");
 
+  const clientSel = document.getElementById("f-client");
+  const ownerSel = document.getElementById("f-owner");
+  clientSel.insertAdjacentHTML("beforeend", clients.map((c) => `<option>${escapeHtml(c)}</option>`).join(""));
+  ownerSel.insertAdjacentHTML("beforeend", Object.values(state.people)
+    .map((p) => `<option value="${escapeHtml(p.initials)}">${escapeHtml(p.name)}</option>`).join(""));
+
   document.getElementById("strip").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-filter]");
     if (!btn) return;
     state.filter = state.filter === btn.dataset.filter ? null : btn.dataset.filter;
-    renderStrip();
-    renderGroups();
+    render();
+  });
+  document.getElementById("q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
+  clientSel.addEventListener("change", (e) => { state.client = e.target.value; render(); });
+  ownerSel.addEventListener("change", (e) => { state.owner = e.target.value; render(); });
+  document.getElementById("clear").addEventListener("click", () => {
+    Object.assign(state, { client: "", owner: "", q: "", filter: null });
+    document.getElementById("q").value = "";
+    clientSel.value = "";
+    ownerSel.value = "";
+    render();
   });
 
-  renderStrip();
-  renderGroups();
+  render();
 }
 
 main();

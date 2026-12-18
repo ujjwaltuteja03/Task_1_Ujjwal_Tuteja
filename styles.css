@@ -327,3 +327,13 @@ h1 {
 .pri.urgent { color: var(--overdue); font-weight: 500; }
 .pri.high { color: var(--ink); }
 .pri.low { color: var(--faint); }
+
+/* Toolbar */
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.toolbar input, .toolbar select, .toolbar button {
+  font: inherit; color: var(--ink); background: transparent;
+  border: 1px solid var(--rule); padding: 7px 10px;
+}
+.toolbar input { min-width: 220px; }
+.toolbar button { cursor: pointer; color: var(--ink-soft); }
+.empty { color: var(--muted); font: italic 16px var(--serif); padding: 24px 0; }
