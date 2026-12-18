@@ -126,6 +126,8 @@ function renderRow(item, today) {
 }
 
 async function main() {
+  //theme code
+
   const themeBtn = document.getElementById("theme-toggle");
   const syncThemeBtn = () => {
     const dark = document.documentElement.dataset.theme === "dark";
@@ -138,6 +140,15 @@ async function main() {
     try { localStorage.setItem("theme", next); } catch (e) { }
     syncThemeBtn();
   });
+
+  //menu code
+  const menuBtn = document.getElementById("menu-toggle");
+  menuBtn.addEventListener("click", () => {
+    const open = document.querySelector(".sidebar").classList.toggle("is-open");
+    menuBtn.setAttribute("aria-expanded", open);
+  });
+
+  //filters code
   const [work, ppl] = await Promise.all([
     fetch("data/work-items.json").then((r) => r.json()),
     fetch("data/people-and-clients.json").then((r) => r.json()),
