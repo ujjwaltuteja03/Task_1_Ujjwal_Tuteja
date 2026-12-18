@@ -411,3 +411,23 @@ h1 {
   .row-due { grid-area: due; }
   .row-owners { grid-area: owners; font-size: 12px; }
 }
+
+/* States */
+.modes { margin-left: auto; display: flex; }
+.modes button + button { margin-left: -1px; }
+.toolbar .modes button.is-active { position: relative; color: var(--ink); border-color: var(--ink); }
+
+.empty-state { text-align: center; padding: 64px 16px; border: 1px dashed var(--rule); }
+.empty-state h2 { margin: 0 0 6px; font: 400 24px var(--serif); }
+.empty-state p { margin: 0; color: var(--muted); }
+
+.list:empty { display: none; }
+.more {
+  margin-top: 8px; font: inherit; font-size: 12px; color: var(--ink-soft);
+  background: transparent; border: 1px solid var(--rule); padding: 6px 12px; cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .modes { margin-left: 0; width: 100%; }
+  .modes button { flex: 1; }
+}

@@ -29,7 +29,8 @@ const STRIP = [
   { id: "client", label: "With client", test: (i) => i.status === "client_review" },
 ];
 
-const state = { items: [], today: "", filter: null, people: {}, client: "", owner: "", q: "" };
+const state = { items: [], raw: [], mode: "normal", expanded: new Set(), today: "", filter: null, people: {}, client: "", owner: "", q: "" };
+const LIMIT = 12;
 
 function baseItems() {
   const { items, client, owner, q } = state;
@@ -42,8 +43,31 @@ function baseItems() {
 }
 
 function render() {
+  const n = state.items.length;
+  const c = new Set(state.items.map((i) => i.client)).size;
+  document.getElementById("subtitle").textContent = n ? `${n} items across ${c} clients` : "No items yet";
+  document.querySelectorAll("[data-mode]").forEach((b) =>
+    b.classList.toggle("is-active", b.dataset.mode === state.mode)
+  );
   renderStrip();
   renderGroups();
+}
+
+function buildItems(raw, mode) {
+  if (mode === "empty") return [];
+  if (mode !== "overloaded") return raw;
+  return Array.from({ length: 5 }, (_, k) =>
+    raw.map((it) => (k === 0 ? it : { ...it, id: `${it.id}-${k + 1}` }))
+  ).flat();
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  state.items = buildItems(state.raw, mode);
+  state.expanded = new Set();
+  state.filter = null;
+  history.replaceState(null, "", mode === "normal" ? location.pathname : `?state=${mode}`);
+  render();
 }
 
 function renderStrip() {
@@ -57,22 +81,38 @@ function renderStrip() {
 }
 
 function renderGroups() {
-  const { today, filter } = state;
+  const { today, filter, expanded } = state;
   const active = STRIP.find((s) => s.id === filter);
   const base = baseItems();
   const shown = active ? base.filter((i) => active.test(i, today)) : base;
+  const el = document.getElementById("groups");
+
+  if (!state.items.length) {
+    el.innerHTML = `<div class="empty-state"><h2>No work yet</h2><p>Jobs will show up here, grouped by what needs attention first.</p></div>`;
+    return;
+  }
+
   const html = BUCKETS.map((b) => {
     const rows = shown
       .filter((i) => classify(i, today) === b.key)
       .sort((a, c) => a.due.localeCompare(c.due));
     if (!rows.length) return "";
+    const open = expanded.has(b.key);
+    const isDone = b.key === "done";
+    const visible = isDone ? (open ? rows : []) : open ? rows : rows.slice(0, LIMIT);
+    let toggle = "";
+    if (isDone || rows.length > LIMIT) {
+      const label = open ? "Show fewer" : isDone ? `Show ${rows.length} done` : `Show ${rows.length - LIMIT} more`;
+      toggle = `<button class="more" type="button" data-toggle="${b.key}">${label}</button>`;
+    }
     return `<section class="group">
       <h2 class="group-head">${b.label} <span>${rows.length}</span></h2>
-      <div class="list">${rows.map((r) => renderRow(r, today)).join("")}</div>
+      <div class="list">${visible.map((r) => renderRow(r, today)).join("")}</div>
+      ${toggle}
     </section>`;
   }).join("");
-  document.getElementById("groups").innerHTML =
-    html || `<p class="empty">No work matches these filters.</p>`;
+
+  el.innerHTML = html || `<p class="empty">No work matches these filters.</p>`;
 }
 
 function classify(item, today) {
@@ -155,11 +195,10 @@ async function main() {
   ]);
   const { today, items } = work;
   state.people = Object.fromEntries(ppl.people.map((p) => [p.initials, p]));
-  state.items = items;
+  state.raw = items;
   state.today = today;
 
-  const clients = [...new Set(items.map((i) => i.client))];
-  document.getElementById("subtitle").textContent = `${items.length} items across ${clients.length} clients`;
+  const clients = ppl.clients.map((c) => c.name);
   document.getElementById("client-links").innerHTML = clients
     .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)
     .join("");
@@ -187,7 +226,18 @@ async function main() {
     render();
   });
 
-  render();
+  document.getElementById("groups").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-toggle]");
+    if (!btn) return;
+    const k = btn.dataset.toggle;
+    state.expanded.has(k) ? state.expanded.delete(k) : state.expanded.add(k);
+    renderGroups();
+  });
+  document.querySelectorAll("[data-mode]").forEach((b) =>
+    b.addEventListener("click", () => setMode(b.dataset.mode))
+  );
+  const initial = new URLSearchParams(location.search).get("state");
+  setMode(["empty", "overloaded"].includes(initial) ? initial : "normal");
 }
 
 main();
