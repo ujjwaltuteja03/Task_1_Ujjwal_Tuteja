@@ -1,5 +1,3 @@
-// Renders the "All work" page from data/work-items.json.
-// This is the starting point of the assignment: change anything you like.
 
 const STATUS_LABELS = {
   todo: "To do",
@@ -10,6 +8,20 @@ const STATUS_LABELS = {
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const DAY = 864e5;
+const daysBetween = (a, b) => Math.round((new Date(a) - new Date(b)) / DAY);
+
+function classify(item, today) {
+  if (item.status === "done") return "done";
+  const d = daysBetween(item.due, today); // negative = late
+  if (d < 0) return "overdue";
+  if (item.status === "blocked") return "blocked";
+  if (d === 0) return "today";
+  if (item.status === "client_review") return "client";
+  if (d <= 7) return "week";
+  return "later";
+}
 
 function formatDue(iso) {
   const [, month, day] = iso.split("-").map(Number);
