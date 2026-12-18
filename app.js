@@ -126,6 +126,18 @@ function renderRow(item, today) {
 }
 
 async function main() {
+  const themeBtn = document.getElementById("theme-toggle");
+  const syncThemeBtn = () => {
+    const dark = document.documentElement.dataset.theme === "dark";
+    themeBtn.textContent = dark ? "Light mode" : "Dark mode";
+  };
+  syncThemeBtn();
+  themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) { }
+    syncThemeBtn();
+  });
   const [work, ppl] = await Promise.all([
     fetch("data/work-items.json").then((r) => r.json()),
     fetch("data/people-and-clients.json").then((r) => r.json()),

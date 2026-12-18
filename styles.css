@@ -17,6 +17,32 @@
   --client: #2f6f8e;
 }
 
+:root { color-scheme: light; }
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #1c1b17;
+  --sidebar: #232119;
+  --rule: #38352b;
+  --ink: #ece8dc;
+  --ink-soft: #bab5a7;
+  --muted: #98937f;
+  --faint: #7d7869;
+  --accent: #dc9a55;
+  --todo: #a19c8f;
+  --done: #93b576;
+  --overdue: #f0705f;
+  --blocked: #c0486b;
+  --client: #78b6d6;
+}
+
+/* Theme toggle */
+.theme-toggle {
+  font: inherit; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-soft); background: transparent;
+  border: 1px solid var(--rule); padding: 5px 10px; margin-bottom: 20px; cursor: pointer;
+}
+
 * {
   box-sizing: border-box;
 }
