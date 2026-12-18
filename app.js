@@ -29,9 +29,7 @@ const STRIP = [
   { id: "client", label: "With client", test: (i) => i.status === "client_review" },
 ];
 
-const HEAD = `<tr><th>ID</th><th>Title</th><th>Client</th><th>Brand</th><th>Type</th><th>Status</th><th>Priority</th><th>Owners</th><th>Due</th></tr>`;
-
-const state = { items: [], today: "", filter: null };
+const state = { items: [], today: "", filter: null, people: {} };
 
 function renderStrip() {
   const { items, today, filter } = state;
@@ -53,8 +51,7 @@ function renderGroups() {
     if (!rows.length) return "";
     return `<section class="group">
       <h2 class="group-head">${b.label} <span>${rows.length}</span></h2>
-      <table class="work-table"><thead>${HEAD}</thead>
-      <tbody>${rows.map((r) => renderRow(r, today)).join("")}</tbody></table>
+      <div class="list">${rows.map((r) => renderRow(r, today)).join("")}</div>
     </section>`;
   }).join("");
 }
@@ -79,26 +76,43 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
+function dueLabel(item, today) {
+  if (item.status === "done") return { text: formatDue(item.due), cls: "" };
+  const d = daysBetween(item.due, today);
+  if (d < 0) return { text: `${-d}d late`, cls: "is-overdue" };
+  if (d === 0) return { text: "Today", cls: "is-today" };
+  return { text: d === 1 ? "Tomorrow" : `in ${d}d`, cls: "" };
+}
+
+function ownerName(initials) {
+  const p = state.people[initials];
+  if (!p) return escapeHtml(initials);
+  const [first, last = ""] = p.name.split(" ");
+  return `<span title="${escapeHtml(p.role)}">${escapeHtml(first)} ${escapeHtml(last[0] || "")}.</span>`;
+}
+
 function renderRow(item, today) {
-  const done = item.status === "done";
-  const overdue = !done && item.due < today;
+  const due = dueLabel(item, today);
+  const pri = item.priority === "normal" ? "" : `<span class="pri ${item.priority}">${item.priority}</span>`;
   return `
-    <tr class="${done ? "is-done" : ""}">
-      <td class="id">${escapeHtml(item.id)}</td>
-      <td class="title">${escapeHtml(item.title)}</td>
-      <td class="client">${escapeHtml(item.client)}</td>
-      <td class="brand-cell">${escapeHtml(item.brand)}</td>
-      <td class="type">${escapeHtml(item.type)}</td>
-      <td><span class="status ${item.status === "todo" ? "todo" : done ? "done" : ""}">${STATUS_LABELS[item.status]}</span></td>
-      <td><span class="priority ${item.priority}">${escapeHtml(item.priority)}</span></td>
-      <td class="owners">${item.owners.map(escapeHtml).join(" · ")}</td>
-      <td class="due ${overdue ? "is-overdue" : ""}">${formatDue(item.due)}</td>
-    </tr>`;
+    <div class="row ${item.status === "done" ? "is-done" : ""}">
+      <div class="row-main">
+        <div class="row-title">${escapeHtml(item.title)} ${pri}</div>
+        <div class="row-meta"><span class="id">${escapeHtml(item.id)}</span> · ${escapeHtml(item.client)} / ${escapeHtml(item.brand)} · ${escapeHtml(item.type)}</div>
+      </div>
+      <div class="row-status"><span class="tag ${item.status}">${STATUS_LABELS[item.status]}</span></div>
+      <div class="row-owners">${item.owners.map(ownerName).join(", ")}</div>
+      <div class="row-due ${due.cls}">${due.text}<small>${formatDue(item.due)}</small></div>
+    </div>`;
 }
 
 async function main() {
-  const res = await fetch("data/work-items.json");
-  const { today, items } = await res.json();
+  const [work, ppl] = await Promise.all([
+    fetch("data/work-items.json").then((r) => r.json()),
+    fetch("data/people-and-clients.json").then((r) => r.json()),
+  ]);
+  const { today, items } = work;
+  state.people = Object.fromEntries(ppl.people.map((p) => [p.initials, p]));
   state.items = items;
   state.today = today;
 
