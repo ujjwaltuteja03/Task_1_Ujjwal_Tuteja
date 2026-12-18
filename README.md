@@ -1,7 +1,7 @@
 # All work: redesign
 
-Live: <add after deploy>
-Preview the states: `<live-url>/?state=empty` and `<live-url>/?state=overloaded`
+Live: `https://ujjwaltuteja03.github.io/Wyrd_Assignment_Ujjwal_Tuteja/`
+Preview the states: `https://ujjwaltuteja03.github.io/Wyrd_Assignment_Ujjwal_Tuteja/?state=empty` and `<https://ujjwaltuteja03.github.io/Wyrd_Assignment_Ujjwal_Tuteja/?state=overloaded`
 (or use the Normal / Empty / 5× data switch in the toolbar)
 
 ## The 3 questions a person wants most answered at 10 am
@@ -41,9 +41,7 @@ late, both computed from `today`. The data has no "blocked by" or "why" field, a
 invent one. A real tracker would benefit from it.
 
 ## How I used AI
-I used Claude (chat) throughout. <edit to match what you really did>
+I used Claude (chat) throughout.
 - It analysed the starter code and the data, and I ran a small script to get the real counts.
 - It proposed the urgency groups and wrote most of the first drafts of the JS and CSS.
-- I ran and tested everything myself on a laptop and a real phone, in both themes, and checked the counts
-  against the data. I decided what to keep, and caught a mistake in its expected bucket
-  counts, which is why the tiles are filters rather than a sum.
+- I ran and tested everything myself on a laptop and a real phone, in both themes, and checked the counts against the data. I decided what to keep, and caught a mistake in its expected bucket counts, which is why the tiles are filters rather than a sum.
